@@ -9,17 +9,16 @@
  
      /**
       * Returns the de facto plugins directory, generally used for storing plugin jars to be loaded,
-@@ -2850,4 +_,13 @@
+@@ -2809,4 +_,12 @@
+      * @return The contact information, or {@code null} if not set
       */
-     void allowPausing(@NotNull org.bukkit.plugin.Plugin plugin, boolean value);
-     // Paper end - API to check if the server is sleeping
+     @Nullable String getContact();
 +    // Weeper start - packet support
 +    /**
 +     * Returns the {@link com.github.weepingmc.packet.PacketPipeline}
 +     *
 +     * @return the packet pipeline
 +     */
-+    @NotNull
-+    com.github.weepingmc.packet.PacketPipeline getPacketPipeline();
++    @NotNull com.github.weepingmc.packet.PacketPipeline getPacketPipeline();
 +    // Weeper end - packet support
  }

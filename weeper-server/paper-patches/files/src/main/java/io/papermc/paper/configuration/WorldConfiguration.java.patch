@@ -1,11 +1,11 @@
 --- a/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
 +++ b/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
-@@ -283,6 +_,8 @@
-             public boolean piglinsGuardChests = true;
+@@ -488,6 +_,8 @@
              public double babyZombieMovementModifier = 0.5;
+             @Comment("Whether spiders should be able to climb on the world border, as if it were a regular wall.")
              public boolean allowSpiderWorldBorderClimbing = true;
-+            @Comment("Allows entities to pathfind over rails.")
++            @Comment("Allow entities to move over rails.")
 +            public boolean allowEntitiesMoveOverRails = false;
  
              private static final List<EntityType<?>> ZOMBIE_LIKE = List.of(EntityTypes.ZOMBIE, EntityTypes.HUSK, EntityTypes.ZOMBIE_VILLAGER, EntityTypes.ZOMBIFIED_PIGLIN);
-             @MergeMap
+             @Comment("""
