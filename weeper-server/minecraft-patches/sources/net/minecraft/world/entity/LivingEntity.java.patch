@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
-@@ -1112,6 +_,7 @@
+@@ -1320,6 +_,7 @@
      private void refreshDirtyAttributes() {
          Set<AttributeInstance> attributesToUpdate = this.getAttributes().getAttributesToUpdate();
  
@@ -8,7 +8,7 @@
          for (AttributeInstance changedAttributeInstance : attributesToUpdate) {
              this.onAttributeUpdated(changedAttributeInstance.getAttribute());
          }
-@@ -2064,6 +_,7 @@
+@@ -2695,6 +_,7 @@
      public boolean swing(final InteractionHand hand, final SwingAnimation animation, final boolean sendToSwingingEntity) {
          if (this.swingState.startIfAble(hand, animation, this.getModifiedSwingDuration(animation))) {
              if (this.level() instanceof ServerLevel serverLevel) {
