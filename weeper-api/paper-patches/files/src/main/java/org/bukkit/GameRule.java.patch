@@ -1,6 +1,6 @@
 --- a/src/main/java/org/bukkit/GameRule.java
 +++ b/src/main/java/org/bukkit/GameRule.java
-@@ -466,6 +_,19 @@
+@@ -466,6 +_,20 @@
      @Deprecated(forRemoval = true, since = "1.21.11")
      public static final GameRule<Integer> MINECART_MAX_SPEED = GameRules.MAX_MINECART_SPEED;
  
@@ -12,6 +12,7 @@
 +     *
 +     * @deprecated {@link GameRules#LEADER_ZOMBIE_BONUS}
 +     */
++    @ApiStatus.ScheduledForRemoval(inVersion = "26.4")
 +    @Deprecated(forRemoval = true, since = "1.21.11")
 +    public static final GameRule<Boolean> RULE_LEADER_ZOMBIE_BONUS = GameRules.LEADER_ZOMBIE_BONUS;
 +    // Weeper end - custom gamerules
