@@ -4,6 +4,7 @@
      minecraftVersion = providers.gradleProperty("mcVersion")
      gitFilePatches = false
  
++
 +    activeFork = forks.register("weeper") {
 +        upstream.patchDir("paperServer") {
 +            upstreamPath = "paper-server"
@@ -18,7 +19,8 @@
 +    }
 +
      updatingMinecraft {
-         //oldPaperCommit = "e5fe71723e2ffde7cc9fafc085ac3bb73e63175e"
+-        oldPaperCommit = "26e0e6344fe7625e70cdf32b89e7aea11d6fb3b2"
++        // oldPaperCommit = "26e0e6344fe7625e70cdf32b89e7aea11d6fb3b2"
      }
  }
  
@@ -27,7 +29,6 @@
 -}
 +    directoriesToSkipFile = layout.projectDirectory.file("../paper-server/.checkstyle/ignored_directories.txt")
 +}
-+
 +
 +tasks.named<io.papermc.paperweight.checkstyle.tasks.MergeCheckstyleConfigs>("mergeCheckstyleConfigs") {
 +    overrideConfigFile.set(layout.projectDirectory.file("../paper-server/.checkstyle/checkstyle.xml"))
