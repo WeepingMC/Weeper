@@ -1,0 +1,14 @@
+--- a/net/minecraft/world/level/pathfinder/WalkNodeEvaluator.java
++++ b/net/minecraft/world/level/pathfinder/WalkNodeEvaluator.java
+@@ -561,7 +_,10 @@
+                 }
+             } else {
+                 if (block instanceof BaseRailBlock) {
+-                    return PathType.RAIL;
++                    // Weeper start - Allow entities move over rails
++                    net.minecraft.server.level.ServerLevel serverLevel = level instanceof PathNavigationRegion pathNavigationRegion ? pathNavigationRegion.getWorldBorder().world : level instanceof net.minecraft.server.level.ServerLevel sl ? sl : null;
++                    return serverLevel != null && serverLevel.paperConfig().entities.behavior.allowEntitiesMoveOverRails ? PathType.OPEN : PathType.RAIL;
++                    // Weeper end - Allow entities move over rails
+                 }
+ 
+                 if (block instanceof LeavesBlock) {
