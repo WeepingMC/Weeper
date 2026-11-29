@@ -1,14 +1,14 @@
 --- a/net/minecraft/server/level/ServerEntity.java
 +++ b/net/minecraft/server/level/ServerEntity.java
-@@ -343,6 +_,7 @@
- 
-     public void removePairing(final ServerPlayer player) {
+@@ -351,6 +_,7 @@
+         }
+         // Paper end - Rework map holder tracking
          this.entity.stopSeenByPlayer(player);
 +        io.papermc.paper.disguise.DisguiseUtil.tryDespawn(player, this.entity); // Weeper - disguise api
          player.connection.send(new ClientboundRemoveEntitiesPacket(this.entity.getId()));
      }
  
-@@ -363,12 +_,14 @@
+@@ -420,12 +_,14 @@
          }
  
          Packet<ClientGamePacketListener> packet = this.entity.getAddEntityPacket(this);
@@ -25,7 +25,7 @@
              Collection<AttributeInstance> attributes = livingEntity.getAttributes().getSyncableAttributes();
              if (!attributes.isEmpty()) {
                  // CraftBukkit start - If sending own attributes send scaled health instead of current maximum health
-@@ -376,7 +_,9 @@
+@@ -433,7 +_,9 @@
                      ((ServerPlayer) this.entity).getBukkitEntity().injectScaledMaxHealth(attributes, false);
                  }
                  // CraftBukkit end
@@ -35,7 +35,7 @@
              }
          }
  
-@@ -445,7 +_,9 @@
+@@ -502,7 +_,9 @@
                      serverPlayer.getBukkitEntity().injectScaledMaxHealth(attributes, false);
                  }
                  // CraftBukkit end
