@@ -2,7 +2,8 @@ name: Patch and Build
 
 on:
   push:
-    branches: [ "**" ]
+    # Paper updates are built by an explicit dispatch from update-paper.yml.
+    branches-ignore: [ "automation/paper-**" ]
   pull_request:
   workflow_dispatch:
 
