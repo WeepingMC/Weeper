@@ -40,6 +40,12 @@ jobs:
           echo "current=$current" >> "$GITHUB_OUTPUT"
           echo "latest=$latest" >> "$GITHUB_OUTPUT"
 
+          if [[ "$current" == "$latest" ]]; then
+            echo "Paper is already at $latest"
+            echo "update=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
           existing=$(gh pr list \
             --repo "$GITHUB_REPOSITORY" \
             --base main \
@@ -61,13 +67,7 @@ jobs:
             echo "number=$number" >> "$GITHUB_OUTPUT"
             echo "branch=$branch" >> "$GITHUB_OUTPUT"
             echo "head_sha=$head_sha" >> "$GITHUB_OUTPUT"
-            echo "latest=$pr_ref" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          if [[ "$current" == "$latest" ]]; then
-            echo "Paper is already at $latest"
-            echo "update=false" >> "$GITHUB_OUTPUT"
+            echo "pr_ref=$pr_ref" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -126,16 +126,31 @@ jobs:
           echo "branch=$branch" >> "$GITHUB_OUTPUT"
           echo "head_sha=$head_sha" >> "$GITHUB_OUTPUT"
 
-      - name: Add upstream changes to existing pull request
+      - name: Update existing pull request
         if: steps.paper.outputs.existing == 'true'
+        id: existing_pr
         env:
           GH_TOKEN: ${{ github.token }}
           CURRENT_REF: ${{ steps.paper.outputs.current }}
           LATEST_REF: ${{ steps.paper.outputs.latest }}
           PR_NUMBER: ${{ steps.paper.outputs.number }}
+          HEAD_BRANCH: ${{ steps.paper.outputs.branch }}
+          PR_REF: ${{ steps.paper.outputs.pr_ref }}
         shell: bash
         run: |
           set -euo pipefail
+
+          git fetch origin "$HEAD_BRANCH"
+          git switch -c "$HEAD_BRANCH" FETCH_HEAD
+          if [[ "$PR_REF" != "$LATEST_REF" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            sed -i "s/^paperRef=.*/paperRef=$LATEST_REF/" gradle.properties
+            git add gradle.properties
+            git commit -m "Update Paper to ${LATEST_REF:0:12}"
+            git push origin "$HEAD_BRANCH"
+          fi
+          echo "head_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
           changes=$(gh api \
             --paginate \
@@ -150,7 +165,7 @@ jobs:
             echo
             printf '%s\n' "$changes" | sed 's/^/- /'
           } > pull-request.md
-          gh pr edit "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file pull-request.md
+          gh pr edit "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --title "Update Paper to ${LATEST_REF:0:12}" --body-file pull-request.md
 
       - name: Dispatch and wait for Patch and Build
         if: steps.paper.outputs.update == 'true'
@@ -159,6 +174,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_BRANCH: ${{ steps.pr.outputs.branch || steps.paper.outputs.branch }}
+          HEAD_SHA: ${{ steps.pr.outputs.head_sha || steps.existing_pr.outputs.head_sha }}
         shell: bash
         run: |
           set -euo pipefail
@@ -199,6 +215,11 @@ jobs:
           fi
 
           echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+          run_sha=$(gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json headSha --jq '.headSha')
+          if [[ "$run_sha" != "$HEAD_SHA" ]]; then
+            echo "Dispatched build is for $run_sha, expected $HEAD_SHA" >&2
+            exit 1
+          fi
           gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --exit-status
 
       - name: Squash-merge successful update
@@ -208,7 +229,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ steps.pr.outputs.number || steps.paper.outputs.number }}
-          HEAD_SHA: ${{ steps.pr.outputs.head_sha || steps.paper.outputs.head_sha }}
+          HEAD_SHA: ${{ steps.pr.outputs.head_sha || steps.existing_pr.outputs.head_sha }}
           CURRENT_REF: ${{ steps.paper.outputs.current }}
           LATEST_REF: ${{ steps.paper.outputs.latest }}
         shell: bash
@@ -255,8 +276,15 @@ jobs:
           gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file comment.md
           exit 1
 
-      - name: Dispatch rolling snapshot release
+      # A merge made with GITHUB_TOKEN does not trigger push workflows.
+      - name: Dispatch Patch and Build for main
         if: steps.merge.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref main
+
+      - name: Dispatch rolling snapshot release
+        if: always() && steps.merge.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run rolling-snapshot-release.yml --repo "$GITHUB_REPOSITORY" --ref main
