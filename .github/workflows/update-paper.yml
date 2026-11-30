@@ -1,8 +1,6 @@
 name: Update Paper
 
 on:
-  push:
-    branches: [main]
   schedule:
     # Every Monday at 06:17 UTC.
     - cron: "17 6 * * 1"
