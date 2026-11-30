@@ -6,6 +6,8 @@
              public boolean allowSpiderWorldBorderClimbing = true;
 +            @Comment("Allow entities to move over rails.")
 +            public boolean allowEntitiesMoveOverRails = false;
- 
++            @Comment("Allows Zombies to apply leader zombie bonus.")
++            public boolean allowApplyLeaderZombieBonus = true;
+
              private static final List<EntityType<?>> ZOMBIE_LIKE = List.of(EntityTypes.ZOMBIE, EntityTypes.HUSK, EntityTypes.ZOMBIE_VILLAGER, EntityTypes.ZOMBIFIED_PIGLIN);
              @Comment("""
