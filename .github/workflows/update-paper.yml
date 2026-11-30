@@ -1,6 +1,8 @@
 name: Update Paper
 
 on:
+  push:
+    branches: [main]
   schedule:
     # Every Monday at 06:17 UTC.
     - cron: "17 6 * * 1"
@@ -254,6 +256,12 @@ jobs:
           } > comment.md
           gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file comment.md
           exit 1
+
+      - name: Dispatch rolling snapshot release
+        if: steps.merge.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run rolling-snapshot-release.yml --repo "$GITHUB_REPOSITORY" --ref main
 
       - name: Comment with failed build output
         if: steps.paper.outputs.update == 'true' && steps.build.outcome == 'failure'
