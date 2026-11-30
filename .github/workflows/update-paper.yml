@@ -2,8 +2,8 @@ name: Update Paper
 
 on:
   schedule:
-    # Every Monday at 06:17 UTC.
-    - cron: "17 6 * * 1"
+    # Every day at 06:17 UTC.
+    - cron: "17 6 * * *"
   workflow_dispatch:
 
 permissions:
