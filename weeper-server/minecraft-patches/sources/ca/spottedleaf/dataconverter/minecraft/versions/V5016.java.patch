@@ -1,0 +1,22 @@
+--- a/ca/spottedleaf/dataconverter/minecraft/versions/V5016.java
++++ b/ca/spottedleaf/dataconverter/minecraft/versions/V5016.java
+@@ -24,6 +_,19 @@
+                 return null;
+             }
+         });
++        // Weeper start - delete leader zombie bonus - will be replaced by config
++        MCTypeRegistry.LEVEL.addStructureConverter(new DataConverter<>(VERSION) {
++            @Override
++            public MapType convert(final MapType data, final long sourceVersion, final long toVersion) {
++                final MapType gameRules = data.getMap("game_rules");
++                if (gameRules == null) {
++                    return null;
++                }
++                gameRules.remove("minecraft:leader_zombie_bonus"); // Weeper - delete leader zombie bonus
++                return null;
++            }
++        });
++        // Weeper start - delete leader zombie bonus - will be replaced by config
+     }
+ 
+     private V5016() {}
