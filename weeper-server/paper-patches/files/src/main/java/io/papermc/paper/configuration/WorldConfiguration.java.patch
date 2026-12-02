@@ -1,11 +1,13 @@
 --- a/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
 +++ b/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
-@@ -283,6 +_,8 @@
+@@ -283,6 +_,10 @@
              public boolean piglinsGuardChests = true;
              public double babyZombieMovementModifier = 0.5;
              public boolean allowSpiderWorldBorderClimbing = true;
 +            @Comment("Allows entities to pathfind over rails.")
 +            public boolean allowEntitiesMoveOverRails = false;
++            @Comment("Allows Zombies to apply leader zombie bonus.")
++            public boolean allowApplyLeaderZombieBonus = true;
  
              private static final List<EntityType<?>> ZOMBIE_LIKE = List.of(EntityTypes.ZOMBIE, EntityTypes.HUSK, EntityTypes.ZOMBIE_VILLAGER, EntityTypes.ZOMBIFIED_PIGLIN);
              @MergeMap

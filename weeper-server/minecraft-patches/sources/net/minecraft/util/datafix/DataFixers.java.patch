@@ -1,0 +1,12 @@
+--- a/net/minecraft/util/datafix/DataFixers.java
++++ b/net/minecraft/util/datafix/DataFixers.java
+@@ -1725,6 +_,9 @@
+         fixerUpper.addFixer(new RemoveBlockTransformerComponentFix(v5014));
+         Schema v5016 = fixerUpper.addSchema(5016, SAME_NAMESPACED);
+         fixerUpper.addFixer(new UnfilledBuriedTreasureMapFix(v5016));
++
++        // todo: use 27.1 schema in future
++        fixerUpper.addFixer(new com.github.weepingmc.fixer.LeaderFix(v5016));
+     }
+ 
+     private static UnaryOperator<String> createRenamerNoNamespace(final Map<String, String> map) {
