@@ -1,9 +1,7 @@
 package com.github.weepingmc.packet;
 
-import com.destroystokyo.paper.SkinParts;
 import com.github.weepingmc.packet.options.EntityMetaBuilder;
 import org.bukkit.scoreboard.Team;
-import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.NullMarked;
 
 /**
@@ -25,16 +23,6 @@ public interface PacketPipeline {
      * @return a new instance
      */
     EntityMetaBuilder createEntityMetaBuilder();
-
-    /**
-     * Creates a skin part builder.
-     *
-     * @return skinpart builder
-     * @deprecated Use {@link org.bukkit.Server#newSkinPartsBuilder()}
-     */
-    @ApiStatus.ScheduledForRemoval(inVersion = "26.2")
-    @Deprecated(forRemoval = true)
-    SkinParts.Builder createSkinPartsBuilder();
 
     /**
      * Creates a team.

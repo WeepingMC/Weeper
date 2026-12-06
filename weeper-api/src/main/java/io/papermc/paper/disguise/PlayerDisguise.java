@@ -4,7 +4,6 @@ import com.destroystokyo.paper.SkinParts;
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import java.util.Objects;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Server;
 import org.bukkit.entity.Pose;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.NullMarked;
@@ -66,7 +65,7 @@ public record PlayerDisguise(ResolvableProfile resolvableProfile, @Nullable Skin
         /**
          * Defines which skin parts should be enabled for the fake player.
          * <p>
-         * Use {@link Server#newSkinPartsBuilder()} to get a fresh builder instance for configuration.
+         * Use {@link SkinParts#mutableCopy()} to get a fresh builder instance for configuration.
          *
          * @param skinParts the skin parts that should be shown.
          * @return the builder instance

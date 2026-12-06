@@ -1,8 +1,6 @@
 package com.github.weepingmc.packet;
 
 
-import com.destroystokyo.paper.PaperSkinParts;
-import com.destroystokyo.paper.SkinParts.Builder;
 import com.github.weepingmc.packet.options.EntityMetaBuilder;
 import java.util.function.Supplier;
 import net.minecraft.server.level.ServerLevel;
@@ -28,11 +26,6 @@ public class CraftPacketPipeline implements PacketPipeline {
     @Override
     public EntityMetaBuilder createEntityMetaBuilder() {
         return new CraftEntityMetaBuilder(this.serverLevel.get());
-    }
-
-    @Override
-    public Builder createSkinPartsBuilder() {
-        return PaperSkinParts.builder();
     }
 
     @Override

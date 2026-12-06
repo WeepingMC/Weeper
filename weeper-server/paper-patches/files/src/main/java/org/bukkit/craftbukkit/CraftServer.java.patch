@@ -16,17 +16,10 @@
      }
  
      public boolean getCommandBlockOverride(String command) {
-@@ -2972,4 +_,25 @@
+@@ -2972,4 +_,18 @@
      public void allowPausing(final Plugin plugin, final boolean value) {
          this.console.addPluginAllowingSleep(plugin.getName(), value);
      }
-+
-+    // Paper start - add disguise api
-+    @Override
-+    public com.destroystokyo.paper.SkinParts.@org.jetbrains.annotations.NotNull Builder newSkinPartsBuilder() {
-+        return com.destroystokyo.paper.PaperSkinParts.builder();
-+    }  // Paper end - add disguise api
-+
 +    //  Weeper start - packet support
 +    @Override
 +    public com.github.weepingmc.packet.PacketPipeline getPacketPipeline() {
