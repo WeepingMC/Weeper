@@ -8,13 +8,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import net.md_5.bungee.api.chat.BaseComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import org.bukkit.craftbukkit.util.CraftChatMessage;
 import org.jspecify.annotations.Nullable;
 
 import static com.github.weepingmc.packet.CraftPacketConversion.mapStatus;
@@ -42,11 +40,6 @@ public class CraftEntityMetaBuilder implements EntityMetaBuilder {
     public EntityMetaBuilder withSkinParts(SkinParts skinParts) {
         this.dataWatcherList.add(new SynchedEntityData.DataItem<>(Player.DATA_PLAYER_MODE_CUSTOMISATION, (byte) skinParts.getRaw()));
         return this;
-    }
-
-    @Override
-    public EntityMetaBuilder withCustomName(@Nullable BaseComponent[] baseComponents) {
-        return this.withCustomName(CraftChatMessage.bungeeToVanilla(baseComponents));
     }
 
     @Override
