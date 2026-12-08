@@ -1,14 +1,15 @@
 --- a/net/minecraft/world/level/pathfinder/WalkNodeEvaluator.java
 +++ b/net/minecraft/world/level/pathfinder/WalkNodeEvaluator.java
-@@ -561,7 +_,10 @@
-                 }
-             } else {
-                 if (block instanceof BaseRailBlock) {
--                    return PathType.RAIL;
-+                    // Weeper start - Allow entities move over rails
-+                    net.minecraft.server.level.ServerLevel serverLevel = level instanceof PathNavigationRegion pathNavigationRegion ? pathNavigationRegion.getWorldBorder().world : level instanceof net.minecraft.server.level.ServerLevel sl ? sl : null;
-+                    return serverLevel != null && serverLevel.paperConfig().entities.behavior.allowEntitiesMoveOverRails ? PathType.OPEN : PathType.RAIL;
-+                    // Weeper end - Allow entities move over rails
-                 }
- 
-                 if (block instanceof LeavesBlock) {
+@@ -463,6 +_,12 @@
+         int y = pos.getY();
+         int z = pos.getZ();
+         PathType blockPathType = context.getPathTypeFromState(x, y, z);
++        // Weeper start - Allow entities to move over rails
++        if (blockPathType == PathType.RAIL) {
++            net.minecraft.server.level.ServerLevel serverLevel = context.level() instanceof PathNavigationRegion pathNavigationRegion ? pathNavigationRegion.getWorldBorder().world : context.level() instanceof net.minecraft.server.level.ServerLevel sl ? sl : null;
++            if (serverLevel != null && serverLevel.paperConfig().entities.behavior.allowEntitiesMoveOverRails) blockPathType = PathType.OPEN;
++        }
++        // Weeper end - Allow entities to move over rails
+         if (blockPathType == PathType.OPEN && y >= context.level().getMinY() + 1) {
+             return switch (context.getPathTypeFromState(x, y - 1, z)) {
+                 case OPEN, WATER, LAVA, WALKABLE -> PathType.OPEN;

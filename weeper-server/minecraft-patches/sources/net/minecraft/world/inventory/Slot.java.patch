@@ -1,9 +1,9 @@
 --- a/net/minecraft/world/inventory/Slot.java
 +++ b/net/minecraft/world/inventory/Slot.java
-@@ -13,6 +_,13 @@
-     public int index;
+@@ -15,6 +_,13 @@
      public final int x;
      public final int y;
+     private final Slot.Section section;
 +    private com.github.weepingmc.inventory.@Nullable InventoryItemStackMoveStrategy inventoryItemStackMoveStrategy; // Weeper - inventoryItemStackMoveStrategy
 +
 +    // Weeper start - inventoryItemStackMoveStrategy
@@ -12,9 +12,9 @@
 +    }
 +    // Weeper end - inventoryItemStackMoveStrategy
  
-     public Slot(final Container container, final int slot, final int x, final int y) {
+     public Slot(final Container container, final int slot, final int x, final int y, final Slot.Section section) {
          this.container = container;
-@@ -42,7 +_,7 @@
+@@ -45,7 +_,7 @@
      }
  
      public boolean mayPlace(final ItemStack itemStack) {
@@ -23,7 +23,7 @@
      }
  
      public ItemStack getItem() {
-@@ -87,7 +_,7 @@
+@@ -94,7 +_,7 @@
      }
  
      public boolean mayPickup(final Player player) {

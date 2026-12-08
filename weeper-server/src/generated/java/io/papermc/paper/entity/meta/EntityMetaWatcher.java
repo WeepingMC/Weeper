@@ -110,6 +110,7 @@ import net.minecraft.world.entity.monster.spider.CaveSpider;
 import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.monster.zombie.Drowned;
+import net.minecraft.world.entity.monster.zombie.Frostbite;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.monster.zombie.ZombieVillager;
@@ -131,6 +132,7 @@ import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
 import net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.BreezeWindCharge;
 import net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.WindCharge;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.IceBall;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
@@ -849,6 +851,7 @@ public final class EntityMetaWatcher {
         result.put(16L, EntityDataSerializers.BOOLEAN);
         result.put(17L, EntityDataSerializers.INT);
         result.put(18L, EntityDataSerializers.BOOLEAN);
+        result.put(19L, EntityDataSerializers.BOOLEAN);
         return Map.copyOf(result);
     }
 
@@ -1131,6 +1134,31 @@ public final class EntityMetaWatcher {
         return Map.copyOf(result);
     }
 
+    private static final Map<Long, EntityDataSerializer<?>> frostbite() {
+        Map<Long, EntityDataSerializer<?>> result = new HashMap<>();
+        result.put(0L, EntityDataSerializers.BYTE);
+        result.put(1L, EntityDataSerializers.INT);
+        result.put(2L, EntityDataSerializers.OPTIONAL_COMPONENT);
+        result.put(3L, EntityDataSerializers.BOOLEAN);
+        result.put(4L, EntityDataSerializers.BOOLEAN);
+        result.put(5L, EntityDataSerializers.BOOLEAN);
+        result.put(6L, EntityDataSerializers.POSE);
+        result.put(7L, EntityDataSerializers.INT);
+        result.put(8L, EntityDataSerializers.BYTE);
+        result.put(9L, EntityDataSerializers.FLOAT);
+        result.put(10L, EntityDataSerializers.PARTICLES);
+        result.put(11L, EntityDataSerializers.BOOLEAN);
+        result.put(12L, EntityDataSerializers.INT);
+        result.put(13L, EntityDataSerializers.INT);
+        result.put(14L, EntityDataSerializers.OPTIONAL_BLOCK_POS);
+        result.put(15L, EntityDataSerializers.BYTE);
+        result.put(16L, EntityDataSerializers.BOOLEAN);
+        result.put(17L, EntityDataSerializers.INT);
+        result.put(18L, EntityDataSerializers.BOOLEAN);
+        result.put(19L, EntityDataSerializers.BOOLEAN);
+        return Map.copyOf(result);
+    }
+
     private static final Map<Long, EntityDataSerializer<?>> ghast() {
         Map<Long, EntityDataSerializer<?>> result = new HashMap<>();
         result.put(0L, EntityDataSerializers.BYTE);
@@ -1358,6 +1386,21 @@ public final class EntityMetaWatcher {
         result.put(16L, EntityDataSerializers.BOOLEAN);
         result.put(17L, EntityDataSerializers.INT);
         result.put(18L, EntityDataSerializers.BOOLEAN);
+        result.put(19L, EntityDataSerializers.BOOLEAN);
+        return Map.copyOf(result);
+    }
+
+    private static final Map<Long, EntityDataSerializer<?>> iceBall() {
+        Map<Long, EntityDataSerializer<?>> result = new HashMap<>();
+        result.put(0L, EntityDataSerializers.BYTE);
+        result.put(1L, EntityDataSerializers.INT);
+        result.put(2L, EntityDataSerializers.OPTIONAL_COMPONENT);
+        result.put(3L, EntityDataSerializers.BOOLEAN);
+        result.put(4L, EntityDataSerializers.BOOLEAN);
+        result.put(5L, EntityDataSerializers.BOOLEAN);
+        result.put(6L, EntityDataSerializers.POSE);
+        result.put(7L, EntityDataSerializers.INT);
+        result.put(8L, EntityDataSerializers.ITEM_STACK);
         return Map.copyOf(result);
     }
 
@@ -3115,6 +3158,7 @@ public final class EntityMetaWatcher {
         result.put(16L, EntityDataSerializers.BOOLEAN);
         result.put(17L, EntityDataSerializers.INT);
         result.put(18L, EntityDataSerializers.BOOLEAN);
+        result.put(19L, EntityDataSerializers.BOOLEAN);
         return Map.copyOf(result);
     }
 
@@ -3191,8 +3235,9 @@ public final class EntityMetaWatcher {
         result.put(17L, EntityDataSerializers.INT);
         result.put(18L, EntityDataSerializers.BOOLEAN);
         result.put(19L, EntityDataSerializers.BOOLEAN);
-        result.put(20L, EntityDataSerializers.VILLAGER_DATA);
-        result.put(21L, EntityDataSerializers.BOOLEAN);
+        result.put(20L, EntityDataSerializers.BOOLEAN);
+        result.put(21L, EntityDataSerializers.VILLAGER_DATA);
+        result.put(22L, EntityDataSerializers.BOOLEAN);
         return Map.copyOf(result);
     }
 
@@ -3217,6 +3262,7 @@ public final class EntityMetaWatcher {
         result.put(16L, EntityDataSerializers.BOOLEAN);
         result.put(17L, EntityDataSerializers.INT);
         result.put(18L, EntityDataSerializers.BOOLEAN);
+        result.put(19L, EntityDataSerializers.BOOLEAN);
         return Map.copyOf(result);
     }
 
@@ -3269,6 +3315,7 @@ public final class EntityMetaWatcher {
         result.put(FishingHook.class, fishingHook());
         result.put(Fox.class, fox());
         result.put(Frog.class, frog());
+        result.put(Frostbite.class, frostbite());
         result.put(Ghast.class, ghast());
         result.put(Giant.class, giant());
         result.put(GlowItemFrame.class, glowItemFrame());
@@ -3279,6 +3326,7 @@ public final class EntityMetaWatcher {
         result.put(Hoglin.class, hoglin());
         result.put(Horse.class, horse());
         result.put(Husk.class, husk());
+        result.put(IceBall.class, iceBall());
         result.put(Illusioner.class, illusioner());
         result.put(Interaction.class, interaction());
         result.put(IronGolem.class, ironGolem());
