@@ -35,27 +35,7 @@
  
  tasks.generateDevelopmentBundle {
      libraryRepositories.addAll(
-@@ -91,7 +_,18 @@
-     }
- }
- 
--val log4jPlugins = sourceSets.create("log4jPlugins")
-+sourceSets {
-+    main {
-+        java { srcDir("../paper-server/src/main/java") }
-+        resources { srcDir("../paper-server/src/main/resources") }
-+    }
-+    test {
-+        java { srcDir("../paper-server/src/test/java") }
-+        resources { srcDir("../paper-server/src/test/resources") }
-+    }
-+}
-+
-+val log4jPlugins = sourceSets.create("log4jPlugins") {java { srcDir("../paper-server/src/log4jPlugins/java") } }
- configurations.named(log4jPlugins.compileClasspathConfigurationName) {
-     extendsFrom(configurations.compileClasspath.get())
- }
-@@ -114,7 +_,7 @@
+@@ -109,7 +_,7 @@
  }
  
  dependencies {
@@ -64,7 +44,7 @@
      implementation(platform("ca.spottedleaf.leafpile:bom:1.3.3"))
      implementation("ca.spottedleaf.leafpile:common")
      implementation("ca.spottedleaf.leafpile:concurrentutil")
-@@ -165,6 +_,8 @@
+@@ -150,6 +_,8 @@
      // Spark
      implementation("me.lucko:spark-api:0.1-20240720.200737-2")
      implementation("me.lucko:spark-paper:1.10.191")
@@ -73,7 +53,7 @@
  }
  
  tasks.jar {
-@@ -177,21 +_,7 @@
+@@ -162,21 +_,7 @@
          val implementationVersion = "$mcVersion-${build ?: "DEV"}-$gitHash"
          val date = git.exec(providers, "show", "-s", "--format=%ci", gitHash).get().trim()
          val gitBranch = git.exec(providers, "rev-parse", "--abbrev-ref", "HEAD").get().trim()
@@ -96,7 +76,7 @@
          for (tld in setOf("net", "com", "org")) {
              attributes("$tld/bukkit", "Sealed" to true)
          }
-@@ -347,7 +_,7 @@
+@@ -309,7 +_,7 @@
  }
  
  fill {
@@ -105,7 +85,7 @@
      versionFamily(paperweight.minecraftVersion.map { it.split(".", "-").takeWhile { part -> part.toIntOrNull() != null }.take(2).joinToString(".") })
      version(paperweight.minecraftVersion)
  
-@@ -361,4 +_,29 @@
+@@ -323,4 +_,38 @@
              }
          }
      }
@@ -134,4 +114,13 @@
 +        "Git-Branch" to gitBranch,
 +        "Git-Commit" to gitHash,
 +    )
++}
++
++sourceSets.main {
++    java {srcDir("../paper-server/src/main/java")}
++    resources { srcDir("../paper-server/src/main/resources") }
++}
++sourceSets.test {
++    java { srcDir("../paper-server/src/test/java") }
++    resources { srcDir("../paper-server/src/test/resources") }
  }
