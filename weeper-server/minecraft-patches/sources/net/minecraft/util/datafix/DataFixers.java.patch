@@ -1,0 +1,12 @@
+--- a/net/minecraft/util/datafix/DataFixers.java
++++ b/net/minecraft/util/datafix/DataFixers.java
+@@ -1707,6 +_,9 @@
+         );
+         Schema v5125 = fixerUpper.addSchema(5125, SAME_NAMESPACED);
+         fixerUpper.addFixer(new DefaultComponentSoundRemainderFix(v5125));
++
++        // todo: use 27.1 schema in future
++        fixerUpper.addFixer(new com.github.weepingmc.fixer.LeaderFix(v5125));
+     }
+ 
+     private static UnaryOperator<String> createRenamerNoNamespace(final Map<String, String> map) {
