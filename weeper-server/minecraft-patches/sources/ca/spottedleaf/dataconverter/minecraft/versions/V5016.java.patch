@@ -1,0 +1,10 @@
+--- a/ca/spottedleaf/dataconverter/minecraft/versions/V5016.java
++++ b/ca/spottedleaf/dataconverter/minecraft/versions/V5016.java
+@@ -24,6 +_,7 @@
+                 return null;
+             }
+         });
++        com.github.weepingmc.fixer.VanillaLeaderFix.register(VERSION); // Weeper - delete leader zombie bonus - will be replaced by config
+     }
+ 
+     private V5016() {}
