@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/level/ServerEntity.java
 +++ b/net/minecraft/server/level/ServerEntity.java
-@@ -354,6 +_,7 @@
+@@ -362,6 +_,7 @@
          }
          // Paper end - Rework map holder tracking
          this.entity.stopSeenByPlayer(player);
@@ -8,9 +8,9 @@
          player.connection.send(new ClientboundRemoveEntitiesPacket(this.entity.getId()));
      }
  
-@@ -423,12 +_,14 @@
+@@ -436,12 +_,14 @@
          }
- 
+         // Paper end - Sync entity tracker on teleport
          Packet<ClientGamePacketListener> packet = this.entity.getAddEntityPacket(this);
 +        if(!io.papermc.paper.disguise.DisguiseUtil.tryDisguise(player, entity, packet)) { // Weeper start - disguise api
          broadcast.accept(packet);
@@ -25,7 +25,7 @@
              Collection<AttributeInstance> attributes = livingEntity.getAttributes().getSyncableAttributes();
              if (!attributes.isEmpty()) {
                  // CraftBukkit start - If sending own attributes send scaled health instead of current maximum health
-@@ -436,7 +_,9 @@
+@@ -449,7 +_,9 @@
                      ((ServerPlayer) this.entity).getBukkitEntity().injectScaledMaxHealth(attributes, false);
                  }
                  // CraftBukkit end
@@ -35,7 +35,7 @@
              }
          }
  
-@@ -505,7 +_,9 @@
+@@ -518,7 +_,9 @@
                      serverPlayer.getBukkitEntity().injectScaledMaxHealth(attributes, false);
                  }
                  // CraftBukkit end
