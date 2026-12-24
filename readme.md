@@ -6,7 +6,7 @@
 
 Weeper is a [Paper](https://papermc.io/) fork for Minecraft, built with [paperweight](https://github.com/PaperMC/paperweight). It layers extra patches, API additions, and quality-of-life changes on top of upstream Paper while staying close enough to track it easily.
 
-Currently targeting Minecraft **26.3**.
+Currently targeting Minecraft **26.4.1**.
 
 ## Modules
 
