@@ -57,6 +57,7 @@ paperweight {
 }
 
 val paperMavenPublicUrl = "https://repo.papermc.io/repository/maven-public/"
+val javaVersion = JavaLanguageVersion.of(25)
 
 subprojects {
     apply(plugin = "java-library")
@@ -64,7 +65,7 @@ subprojects {
 
     extensions.configure<JavaPluginExtension> {
         toolchain {
-            languageVersion = JavaLanguageVersion.of(25)
+            languageVersion = javaVersion
         }
     }
 
@@ -83,7 +84,7 @@ subprojects {
     }
     tasks.withType<JavaCompile> {
         options.encoding = Charsets.UTF_8.name()
-        options.release = 25
+        options.release = javaVersion.asInt()
         options.isFork = true
         options.compilerArgs.addAll(listOf("-Xlint:-deprecation", "-Xlint:-removal"))
     }
@@ -91,7 +92,7 @@ subprojects {
         options.encoding = Charsets.UTF_8.name()
         javadocTool.set(
             javaToolchains.javadocToolFor {
-                languageVersion.set(JavaLanguageVersion.of(25))
+                languageVersion.set(javaVersion)
             }
         )
     }
