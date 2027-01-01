@@ -53,6 +53,7 @@ jobs:
 
           echo "current=$current" >> "$GITHUB_OUTPUT"
           echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          echo "base_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
           if [[ "$current" == "$latest" ]]; then
             echo "Paper is already at $latest"
@@ -193,36 +194,10 @@ jobs:
         run: |
           set -euo pipefail
 
-          previous_run_id=$(gh run list \
-            --repo "$GITHUB_REPOSITORY" \
-            --workflow build.yml \
-            --branch "$HEAD_BRANCH" \
-            --event workflow_dispatch \
-            --limit 1 \
-            --json databaseId \
-            --jq '.[0].databaseId // empty')
-
-          # Pushes authenticated with GITHUB_TOKEN do not trigger push workflows.
-          # A workflow_dispatch event does, without requiring a separate PAT.
-          gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref "$HEAD_BRANCH"
-
-          run_id=""
-          for attempt in {1..24}; do
-            candidate=$(gh run list \
-              --repo "$GITHUB_REPOSITORY" \
-              --workflow build.yml \
-              --branch "$HEAD_BRANCH" \
-              --event workflow_dispatch \
-              --limit 1 \
-              --json databaseId \
-              --jq '.[0].databaseId // empty')
-            if [[ -n "$candidate" && "$candidate" != "$previous_run_id" ]]; then
-              run_id=$candidate
-              break
-            fi
-            sleep 5
-          done
-
+          run_id=$(gh api --method POST \
+            -H 'X-GitHub-Api-Version: 2026-03-10' \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/dispatches" \
+            -f ref="$HEAD_BRANCH" --jq '.workflow_run_id // empty')
           if [[ -z "$run_id" ]]; then
             echo "The dispatched Patch and Build run did not appear" >&2
             exit 1
@@ -244,12 +219,23 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ steps.pr.outputs.number || steps.paper.outputs.number }}
           HEAD_SHA: ${{ steps.pr.outputs.head_sha || steps.existing_pr.outputs.head_sha }}
+          BASE_SHA: ${{ steps.paper.outputs.base_sha }}
           CURRENT_REF: ${{ steps.paper.outputs.current }}
           LATEST_REF: ${{ steps.paper.outputs.latest }}
         shell: bash
         run: |
           set -euo pipefail
           touch merge-result.txt
+          current_base=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq '.sha')
+          if [[ "$current_base" != "$BASE_SHA" ]]; then
+            echo "main changed during the update; retry against the latest base" | tee merge-result.txt
+            exit 1
+          fi
+          relation=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE_SHA...$HEAD_SHA" --jq '.status')
+          if [[ "$relation" != 'ahead' ]]; then
+            echo "Update branch does not contain the tested main commit; update the branch before merging" | tee merge-result.txt
+            exit 1
+          fi
           changes=$(gh api \
             --paginate \
             "repos/PaperMC/Paper/compare/$CURRENT_REF...$LATEST_REF" \
@@ -290,13 +276,8 @@ jobs:
           gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file comment.md
           exit 1
 
-      # A merge made with GITHUB_TOKEN does not trigger push workflows.
-      - name: Dispatch Patch and Build for main
-        if: steps.merge.outcome == 'success'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref main
-
+      # A merge made with GITHUB_TOKEN does not trigger push workflows. The
+      # release workflow builds and checks main before publishing its artifact.
       - name: Dispatch rolling snapshot release
         if: always() && steps.merge.outcome == 'success'
         env:

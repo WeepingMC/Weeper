@@ -18,7 +18,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    permissions:
+      contents: read
+
   publish:
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -52,22 +58,11 @@ jobs:
           echo "minecraft_version=$minecraft_version" >> "$GITHUB_OUTPUT"
           echo "tag=v${minecraft_version}-SNAPSHOT" >> "$GITHUB_OUTPUT"
 
-      - name: Set up JDK
-        uses: actions/setup-java@v5
+      - name: Download checked Paperclip jar
+        uses: actions/download-artifact@v8
         with:
-          distribution: temurin
-          java-version: '25'
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v5
-
-      - name: Apply patches
-        run: ./gradlew applyAllPatches --stacktrace
-
-      - name: Build and package Paperclip jar
-        env:
-          BUILD_STARTED_AT: ${{ github.event.head_commit.timestamp || github.event.repository.updated_at }}
-        run: ./gradlew build createPaperclipJar --stacktrace
+          name: paperclip
+          path: weeper-server/build/libs
 
       - name: Update rolling prerelease
         env:
@@ -92,10 +87,14 @@ jobs:
 
           title="Weeper ${MINECRAFT_VERSION} Snapshot"
           notes="Rolling snapshot built from ${GITHUB_SHA}. This prerelease is replaced by the next successful build for Minecraft ${MINECRAFT_VERSION}."
-          # GitHub keeps a release's published_at timestamp when its metadata
-          # or assets are edited. Recreate this rolling release so the time
-          # shown as "released ... ago" is the build/artifact publication time.
           if gh release view "$SNAPSHOT_TAG" >/dev/null 2>&1; then
-            gh release delete "$SNAPSHOT_TAG" --yes
+            gh release upload "$SNAPSHOT_TAG" "${jars[0]}" --clobber
+            gh release edit "$SNAPSHOT_TAG" --title "$title" --notes "$notes" --prerelease
+            while IFS= read -r asset; do
+              if [[ "$asset" == weeper-paperclip-*.jar && "$asset" != "${jars[0]##*/}" ]]; then
+                gh release delete-asset "$SNAPSHOT_TAG" "$asset" --yes
+              fi
+            done < <(gh release view "$SNAPSHOT_TAG" --json assets --jq '.assets[].name')
+          else
+            gh release create "$SNAPSHOT_TAG" "${jars[0]}" --title "$title" --notes "$notes" --prerelease --target "$GITHUB_SHA"
           fi
-          gh release create "$SNAPSHOT_TAG" "${jars[0]}" --title "$title" --notes "$notes" --prerelease --target "$GITHUB_SHA"

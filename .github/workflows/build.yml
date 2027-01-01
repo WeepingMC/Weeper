@@ -3,9 +3,13 @@ name: Patch and Build
 on:
   push:
     # Paper updates are built by an explicit dispatch from update-paper.yml.
-    branches-ignore: [ "automation/paper-**" ]
+    branches-ignore: [ "automation/paper-**", "main", "release/**" ]
   pull_request:
   workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -15,6 +19,8 @@ jobs:
     steps:
       - name: Checkout Git Repository
         uses: actions/checkout@v6
+      - name: Validate GitHub Actions workflows
+        run: docker run --rm -v "$PWD:/repo:ro" --workdir /repo rhysd/actionlint:1.7.12 -shellcheck= -pyflakes=
       - name: Set up JDK
         uses: actions/setup-java@v5
         with:
@@ -34,3 +40,4 @@ jobs:
         with:
           name: "paperclip"
           path: "weeper-server/build/libs/weeper-paperclip-*.jar"
+          if-no-files-found: error
